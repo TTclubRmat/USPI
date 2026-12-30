@@ -1,0 +1,17 @@
+/out/
+/build/
+/dist/
+**/bin/
+**/obj/
+.vs/
+.vscode/
+*.user
+*.suo
+*.log
+*.pdb
+*.zip
+*.exe
+*.stmodel
+__pycache__/
+*.pyc
+.DS_Store

@@ -1,0 +1,861 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://raw.githubusercontent.com/TTclubRmat/USPI/v1.0.0/spec/uspi.schema.json",
+  "title": "USPI 1.0 message",
+  "description": "Structural checks for standard methods. Check permutation, route replay, negotiated capabilities and bound monotonicity in code.",
+  "not": {
+    "anyOf": [
+      {
+        "required": [
+          "error",
+          "result"
+        ]
+      },
+      {
+        "required": [
+          "method",
+          "result"
+        ]
+      },
+      {
+        "required": [
+          "method",
+          "error"
+        ]
+      }
+    ]
+  },
+  "anyOf": [
+    {
+      "$ref": "#/$defs/initialize"
+    },
+    {
+      "$ref": "#/$defs/initializeResult"
+    },
+    {
+      "$ref": "#/$defs/solve"
+    },
+    {
+      "$ref": "#/$defs/solveResult"
+    },
+    {
+      "$ref": "#/$defs/progress"
+    },
+    {
+      "$ref": "#/$defs/stop"
+    },
+    {
+      "$ref": "#/$defs/stopResult"
+    },
+    {
+      "$ref": "#/$defs/validate"
+    },
+    {
+      "$ref": "#/$defs/validateResult"
+    },
+    {
+      "$ref": "#/$defs/shuffle"
+    },
+    {
+      "$ref": "#/$defs/shuffleResult"
+    },
+    {
+      "$ref": "#/$defs/modelImport"
+    },
+    {
+      "$ref": "#/$defs/modelImportResult"
+    },
+    {
+      "$ref": "#/$defs/modelExport"
+    },
+    {
+      "$ref": "#/$defs/modelExportResult"
+    },
+    {
+      "$ref": "#/$defs/error"
+    }
+  ],
+  "$defs": {
+    "id": {
+      "oneOf": [
+        {
+          "type": "integer"
+        },
+        {
+          "type": "string",
+          "minLength": 1
+        }
+      ]
+    },
+    "board": {
+      "type": "object",
+      "properties": {
+        "width": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "height": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "tiles": {
+          "type": "array",
+          "items": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "uniqueItems": true
+        }
+      },
+      "required": [
+        "width",
+        "height",
+        "tiles"
+      ]
+    },
+    "path": {
+      "type": "string",
+      "pattern": "^[UDLR]*$"
+    },
+    "capabilities": {
+      "type": "object",
+      "properties": {
+        "minWidth": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "minHeight": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "maxWidth": {
+          "anyOf": [
+            {
+              "type": "integer",
+              "minimum": 1
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "maxHeight": {
+          "anyOf": [
+            {
+              "type": "integer",
+              "minimum": 1
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "rectangular": {
+          "type": "boolean"
+        },
+        "timeLimit": {
+          "type": "boolean"
+        },
+        "maxSolutions": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "progress": {
+          "type": "boolean"
+        },
+        "validate": {
+          "type": "boolean"
+        },
+        "shuffle": {
+          "type": "boolean"
+        },
+        "modelImport": {
+          "type": "boolean"
+        },
+        "modelFolder": {
+          "type": "boolean"
+        },
+        "modelExport": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "minWidth",
+        "minHeight",
+        "maxWidth",
+        "maxHeight",
+        "rectangular",
+        "timeLimit",
+        "maxSolutions"
+      ]
+    },
+    "device": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1
+        },
+        "type": {
+          "type": "string",
+          "minLength": 1
+        },
+        "minWidth": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "minHeight": {
+          "type": "integer",
+          "minimum": 1
+        }
+      },
+      "required": [
+        "id",
+        "name",
+        "type"
+      ]
+    },
+    "model": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1
+        },
+        "format": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "required": [
+        "id",
+        "name"
+      ]
+    },
+    "initialize": {
+      "type": "object",
+      "properties": {
+        "jsonrpc": {
+          "const": "2.0"
+        },
+        "id": {
+          "$ref": "#/$defs/id"
+        },
+        "method": {
+          "const": "initialize"
+        },
+        "params": {
+          "type": "object",
+          "properties": {
+            "protocolVersion": {
+              "const": "1.0"
+            }
+          },
+          "required": [
+            "protocolVersion"
+          ]
+        }
+      },
+      "required": [
+        "jsonrpc",
+        "method",
+        "params",
+        "id"
+      ]
+    },
+    "initializeResult": {
+      "type": "object",
+      "properties": {
+        "jsonrpc": {
+          "const": "2.0"
+        },
+        "id": {
+          "$ref": "#/$defs/id"
+        },
+        "result": {
+          "type": "object",
+          "properties": {
+            "protocolVersion": {
+              "const": "1.0"
+            },
+            "name": {
+              "type": "string",
+              "minLength": 1
+            },
+            "version": {
+              "type": "string",
+              "minLength": 1
+            },
+            "capabilities": {
+              "$ref": "#/$defs/capabilities"
+            },
+            "devices": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/device"
+              }
+            },
+            "models": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/model"
+              }
+            },
+            "defaultModel": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "required": [
+            "protocolVersion",
+            "name",
+            "version",
+            "capabilities"
+          ]
+        }
+      },
+      "required": [
+        "jsonrpc",
+        "id",
+        "result"
+      ]
+    },
+    "solve": {
+      "type": "object",
+      "properties": {
+        "jsonrpc": {
+          "const": "2.0"
+        },
+        "id": {
+          "$ref": "#/$defs/id"
+        },
+        "method": {
+          "const": "solve"
+        },
+        "params": {
+          "type": "object",
+          "properties": {
+            "board": {
+              "$ref": "#/$defs/board"
+            },
+            "maxSolutions": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "deviceId": {
+              "type": "string",
+              "minLength": 1
+            },
+            "modelId": {
+              "type": "string",
+              "minLength": 1
+            },
+            "timeLimitMs": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "incumbent": {
+              "$ref": "#/$defs/path"
+            }
+          },
+          "required": [
+            "board"
+          ]
+        }
+      },
+      "required": [
+        "jsonrpc",
+        "method",
+        "params",
+        "id"
+      ]
+    },
+    "solveResult": {
+      "type": "object",
+      "properties": {
+        "jsonrpc": {
+          "const": "2.0"
+        },
+        "id": {
+          "$ref": "#/$defs/id"
+        },
+        "result": {
+          "type": "object",
+          "properties": {
+            "lowerBound": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "upperBound": {
+              "anyOf": [
+                {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "paths": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/path"
+              },
+              "uniqueItems": true
+            },
+            "optimal": {
+              "type": "boolean"
+            },
+            "elapsedMs": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "reason": {
+              "enum": [
+                "completed",
+                "timeout",
+                "stopped"
+              ]
+            }
+          },
+          "required": [
+            "lowerBound",
+            "upperBound",
+            "paths",
+            "optimal",
+            "elapsedMs",
+            "reason"
+          ]
+        }
+      },
+      "required": [
+        "jsonrpc",
+        "id",
+        "result"
+      ]
+    },
+    "progress": {
+      "type": "object",
+      "properties": {
+        "jsonrpc": {
+          "const": "2.0"
+        },
+        "method": {
+          "const": "progress"
+        },
+        "params": {
+          "type": "object",
+          "properties": {
+            "lowerBound": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "upperBound": {
+              "anyOf": [
+                {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "paths": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/path"
+              },
+              "uniqueItems": true
+            },
+            "optimal": {
+              "type": "boolean"
+            },
+            "elapsedMs": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "requestId": {
+              "$ref": "#/$defs/id"
+            },
+            "reason": {
+              "const": "searching"
+            }
+          },
+          "required": [
+            "lowerBound",
+            "upperBound",
+            "paths",
+            "optimal",
+            "elapsedMs",
+            "requestId",
+            "reason"
+          ]
+        }
+      },
+      "required": [
+        "jsonrpc",
+        "method",
+        "params"
+      ],
+      "not": {
+        "required": [
+          "id"
+        ]
+      }
+    },
+    "stop": {
+      "type": "object",
+      "properties": {
+        "jsonrpc": {
+          "const": "2.0"
+        },
+        "id": {
+          "$ref": "#/$defs/id"
+        },
+        "method": {
+          "const": "stop"
+        },
+        "params": {
+          "type": "object",
+          "properties": {
+            "requestId": {
+              "$ref": "#/$defs/id"
+            }
+          },
+          "required": [
+            "requestId"
+          ]
+        }
+      },
+      "required": [
+        "jsonrpc",
+        "method",
+        "params"
+      ]
+    },
+    "stopResult": {
+      "type": "object",
+      "properties": {
+        "jsonrpc": {
+          "const": "2.0"
+        },
+        "id": {
+          "$ref": "#/$defs/id"
+        },
+        "result": {
+          "type": "object",
+          "properties": {
+            "accepted": {
+              "type": "boolean"
+            }
+          },
+          "required": [
+            "accepted"
+          ]
+        }
+      },
+      "required": [
+        "jsonrpc",
+        "id",
+        "result"
+      ]
+    },
+    "validate": {
+      "type": "object",
+      "properties": {
+        "jsonrpc": {
+          "const": "2.0"
+        },
+        "id": {
+          "$ref": "#/$defs/id"
+        },
+        "method": {
+          "const": "board.validate"
+        },
+        "params": {
+          "type": "object",
+          "properties": {
+            "board": {
+              "$ref": "#/$defs/board"
+            },
+            "path": {
+              "$ref": "#/$defs/path"
+            }
+          },
+          "required": [
+            "board"
+          ]
+        }
+      },
+      "required": [
+        "jsonrpc",
+        "method",
+        "params",
+        "id"
+      ]
+    },
+    "validateResult": {
+      "type": "object",
+      "properties": {
+        "jsonrpc": {
+          "const": "2.0"
+        },
+        "id": {
+          "$ref": "#/$defs/id"
+        },
+        "result": {
+          "type": "object",
+          "properties": {
+            "valid": {
+              "const": true
+            }
+          },
+          "required": [
+            "valid"
+          ]
+        }
+      },
+      "required": [
+        "jsonrpc",
+        "id",
+        "result"
+      ]
+    },
+    "shuffle": {
+      "type": "object",
+      "properties": {
+        "jsonrpc": {
+          "const": "2.0"
+        },
+        "id": {
+          "$ref": "#/$defs/id"
+        },
+        "method": {
+          "const": "board.shuffle"
+        },
+        "params": {
+          "type": "object",
+          "properties": {
+            "width": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "height": {
+              "type": "integer",
+              "minimum": 1
+            }
+          },
+          "required": [
+            "width",
+            "height"
+          ]
+        }
+      },
+      "required": [
+        "jsonrpc",
+        "method",
+        "params",
+        "id"
+      ]
+    },
+    "shuffleResult": {
+      "type": "object",
+      "properties": {
+        "jsonrpc": {
+          "const": "2.0"
+        },
+        "id": {
+          "$ref": "#/$defs/id"
+        },
+        "result": {
+          "$ref": "#/$defs/board"
+        }
+      },
+      "required": [
+        "jsonrpc",
+        "id",
+        "result"
+      ]
+    },
+    "modelImport": {
+      "type": "object",
+      "properties": {
+        "jsonrpc": {
+          "const": "2.0"
+        },
+        "id": {
+          "$ref": "#/$defs/id"
+        },
+        "method": {
+          "const": "model.import"
+        },
+        "params": {
+          "type": "object",
+          "properties": {
+            "path": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "required": [
+            "path"
+          ]
+        }
+      },
+      "required": [
+        "jsonrpc",
+        "method",
+        "params",
+        "id"
+      ]
+    },
+    "modelImportResult": {
+      "type": "object",
+      "properties": {
+        "jsonrpc": {
+          "const": "2.0"
+        },
+        "id": {
+          "$ref": "#/$defs/id"
+        },
+        "result": {
+          "type": "object",
+          "properties": {
+            "modelId": {
+              "type": "string",
+              "minLength": 1
+            },
+            "models": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/model"
+              }
+            }
+          },
+          "required": [
+            "modelId",
+            "models"
+          ]
+        }
+      },
+      "required": [
+        "jsonrpc",
+        "id",
+        "result"
+      ]
+    },
+    "modelExport": {
+      "type": "object",
+      "properties": {
+        "jsonrpc": {
+          "const": "2.0"
+        },
+        "id": {
+          "$ref": "#/$defs/id"
+        },
+        "method": {
+          "const": "model.export"
+        },
+        "params": {
+          "type": "object",
+          "properties": {
+            "modelId": {
+              "type": "string",
+              "minLength": 1
+            },
+            "path": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "required": [
+            "modelId",
+            "path"
+          ]
+        }
+      },
+      "required": [
+        "jsonrpc",
+        "method",
+        "params",
+        "id"
+      ]
+    },
+    "modelExportResult": {
+      "type": "object",
+      "properties": {
+        "jsonrpc": {
+          "const": "2.0"
+        },
+        "id": {
+          "$ref": "#/$defs/id"
+        },
+        "result": {
+          "type": "object",
+          "properties": {
+            "saved": {
+              "const": true
+            }
+          },
+          "required": [
+            "saved"
+          ]
+        }
+      },
+      "required": [
+        "jsonrpc",
+        "id",
+        "result"
+      ]
+    },
+    "error": {
+      "type": "object",
+      "properties": {
+        "jsonrpc": {
+          "const": "2.0"
+        },
+        "id": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/id"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "error": {
+          "type": "object",
+          "properties": {
+            "code": {
+              "type": "integer"
+            },
+            "message": {
+              "type": "string"
+            },
+            "data": {}
+          },
+          "required": [
+            "code",
+            "message"
+          ]
+        }
+      },
+      "required": [
+        "jsonrpc",
+        "id",
+        "error"
+      ]
+    }
+  }
+}
