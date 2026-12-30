@@ -1,10 +1,14 @@
-# USPI developer kit
+# USPI SDK
 
-Apache-2.0 · Copyright © 2026 TTclubRmat and contributors
+**简体中文** · [English](README.en.md)
 
-[Client library](client.mjs) · [CLI example](example.mjs) · [Tests](test.mjs) · [Reference engine](USPI.Bfs/Program.cs)
+[Apache-2.0](LICENSE) · 版权所有 © 2026 TTclubRmat 及贡献者
 
-The JavaScript client needs Node.js 20 or later. It has no npm dependencies. Run the examples from the root of the repository or the extracted developer kit. The bundled `Bfs/USPI.Bfs.exe` needs the .NET 10 runtime on Windows x64. From source, build with the .NET 10 SDK instead.
+[客户端库](client.mjs) · [命令行示例](example.mjs) · [测试](test.mjs) · [参考引擎](USPI.Bfs/Program.cs) · [协议规范](../spec/USPI-1.0.zh-CN.md)
+
+## 快速开始
+
+JavaScript 客户端只依赖 Node.js 20 或更高版本，无需安装 npm 包。请在仓库或解压后的开发包根目录运行命令。Windows x64 开发包已包含 `Bfs/USPI.Bfs.exe`，安装 .NET 10 运行时后可跳过第一行构建命令。从源码构建需要 .NET 10 SDK。
 
 ```powershell
 dotnet build sdk/USPI.Bfs -c Release -o Bfs
@@ -12,9 +16,11 @@ node sdk/example.mjs ./Bfs/USPI.Bfs.exe
 node sdk/test.mjs ./Bfs/USPI.Bfs.exe
 ```
 
-To test the same example with the official engines, pass additional executable paths to `test.mjs`. The integration tests exercise a 3×3 board with two different optimal paths and require at least two result slots. These are example-specific checks, not requirements for every USPI engine.
+在 Linux 和 macOS 上，请去掉路径末尾的 `.exe`。要同时测试官方引擎，可在 `test.mjs` 后追加其他可执行文件路径。测试使用有两条最短路线的 3×3 棋盘，要求引擎至少能返回两条路径。这个条件只适用于该示例。
 
-## Library
+## 使用客户端库
+
+将下面的代码保存为根目录下的 `demo.mjs`，然后运行 `node demo.mjs`。
 
 ```js
 import { UspiClient, replay } from './sdk/client.mjs';
@@ -34,12 +40,12 @@ try {
 }
 ```
 
-- `initialize()` returns the capability object and engine metadata.
-- `solve(board, options, onProgress)` resolves with the final snapshot. It validates the incumbent, checks dimensions and capabilities, enforces non-regression, and replays every returned path. It cannot verify the engine's proof of a lower bound.
-- `stop()` resolves with the acknowledgment. Keep awaiting the original solve promise. The CLI example sends stop on Ctrl+C.
-- `request(method, params)` exposes named RPC methods such as `board.shuffle` or `model.import`. After importing a model, call `initialize()` again to refresh the client's capability cache.
-- `close()` signals EOF. Do not pass executables from untrusted sources.
+- `initialize()` 返回引擎信息与支持的能力。
+- `solve(board, options, onProgress)` 返回最终结果。客户端校验棋盘尺寸、请求参数和已有路线，逐条回放结果，确保步数不超过已有解。下界的证明由引擎负责。
+- `stop()` 返回停止确认，随后还要等待原 `solve` 的结果。命令行示例用 Ctrl+C 发送停止请求。
+- `request(method, params)` 可调用 `board.shuffle` 或 `model.import` 等方法。导入模型后再次调用 `initialize()` 刷新能力缓存。
+- `close()` 关闭引擎的标准输入。请只运行来源可信的程序。
 
-## 参考实现
+## 参考引擎
 
-客户端示例只用 Node.js 标准库。引擎示例完全独立，使用反向 BFS 求出距离，沿距离递减的所有分支收集不同的最短路线。它不需要模型、显卡或额外数据文件。它不声明限时能力，客户端不会强制计时。编写自己的引擎时，请先阅读 [中文规范](../spec/USPI-1.0.zh-CN.md)。
+独立的 C# 参考引擎使用反向广度优先搜索计算距离，再沿距离递减的分支收集不同的最短路线。它无需模型、显卡或额外的数据文件。参考引擎不声明限时能力，客户端不会向它传入时限。

@@ -9,8 +9,8 @@ try {
     node sdk/test.mjs ./out/Bfs/USPI.Bfs.exe
     if ($LASTEXITCODE) { throw 'SDK tests failed' }
     $files = @(
-        'README.md','LICENSE','spec/USPI-1.0.md','spec/USPI-1.0.zh-CN.md','spec/uspi.schema.json',
-        'sdk/README.md','sdk/LICENSE','sdk/client.mjs','sdk/example.mjs','sdk/test.mjs','sdk/package.ps1',
+        'README.md','README.en.md','LICENSE','spec/USPI-1.0.md','spec/USPI-1.0.zh-CN.md','spec/uspi.schema.json',
+        'sdk/README.md','sdk/README.en.md','sdk/LICENSE','sdk/client.mjs','sdk/example.mjs','sdk/test.mjs','sdk/package.ps1',
         'sdk/USPI.Bfs/Program.cs','sdk/USPI.Bfs/USPI.Bfs.csproj',
         'Bfs/USPI.Bfs.exe','Bfs/USPI.Bfs.dll','Bfs/USPI.Bfs.deps.json','Bfs/USPI.Bfs.runtimeconfig.json'
     )

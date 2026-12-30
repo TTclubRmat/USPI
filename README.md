@@ -1,18 +1,20 @@
 # USPI · Universal Sliding Puzzle Interface
 
-**通用数字华容道引擎接口协议 · Version 1.0**
+**简体中文** · [English](README.en.md)
 
-USPI connects independent sliding puzzle clients and solvers over standard input and output. Each UTF-8 line is a single JSON-RPC 2.0 message. A solver may use exact search, heuristic search, neural networks or any combination of them.
+**通用数字华容道引擎接口协议 · 1.0**
 
-[中文协议](spec/USPI-1.0.zh-CN.md) · [English specification](spec/USPI-1.0.md) · [JSON Schema](spec/uspi.schema.json) · [SDK](sdk/README.md) · [下载](https://github.com/TTclubRmat/USPI/releases/tag/v1.0.0)
+[中文规范](spec/USPI-1.0.zh-CN.md) · [JSON Schema](spec/uspi.schema.json) · [SDK 使用说明](sdk/README.md) · [下载开发包](https://github.com/TTclubRmat/USPI/releases/tag/v1.0.0)
+
+USPI 让不同的数字华容道界面和求解引擎通过标准输入输出通信。双方使用 UTF-8 编码，每行传输一条 JSON-RPC 2.0 消息。引擎可以采用精确搜索、启发式算法、神经网络或这些方法的组合。
 
 ```text
-  S.T Puzzle Solver         Your GUI / CLI
+  S.T Puzzle Solver         第三方界面或命令行
                 \             /
                    USPI 1.0
                 /      |       \
-   Stellar Tide    USPI BFS    Your engine
-     CPU + GPU     CPU only    Any solver
+   Stellar Tide    USPI BFS    第三方引擎
+     CPU + GPU     纯 CPU      自定义算法
 ```
 
 ## 一盘棋，两条最短路线
@@ -23,18 +25,20 @@ USPI connects independent sliding puzzle clients and solvers over standard input
 7 6 5      7 8 ·
 ```
 
-棋盘从左到右、从上到下编号，0 代表空格。UDLR 始终表示空格方向，每移动一格计一步。这盘棋的最短步数是 6，`DRULDR` 和 `RDLURD` 都能达到。协议按路径报告等长结果，每条路线都可以独立回放。
+棋盘按行展开，从左到右、从上到下，`0` 代表空格。`U`、`D`、`L`、`R` 分别表示空格上、下、左、右移动一格，每次移动计一步。这盘棋的最短步数是 6，`DRULDR` 和 `RDLURD` 都能达到。每条路线都可以独立回放。
+
+## 一次求解
 
 1. 客户端启动引擎，调用 `initialize` 获取尺寸、设备、模型和时间限制等能力。
-2. 调用 `solve`，可携带已验证的已有路线。引擎返回的步数不能比已有路线更长。
-3. 接收可选的 `progress`。用 `stop` 停止时，仍须读取原始 `solve` 的终态。
-4. 只有已证明下界等于已验证上界时，`optimal` 才能为真。最短路线可以有多条。
+2. 客户端调用 `solve`，可传入已有的合法路线。引擎返回的路线不能更长。
+3. 搜索期间，引擎可以发送 `progress` 通知。客户端发出 `stop` 后，仍须读取原 `solve` 请求的最终结果。
+4. 只有已证明的下界等于已验证的上界，`optimal` 才能为真。最短路线可以有多条。
 
-协议允许矩形棋盘和任意阶数。实际支持范围由引擎声明。模型完全可选，模型架构和文件格式由引擎决定。
+协议允许矩形棋盘和任意阶数，实际范围由引擎声明。模型完全可选，架构和文件格式由引擎决定。
 
-## Try the SDK
+## 试用 SDK
 
-With Node.js 20+ and the .NET 10 SDK, build the standalone BFS reference engine and run the JavaScript client. No GPU or model download is needed.
+安装 Node.js 20 或更高版本及 .NET 10 SDK。在仓库根目录构建 BFS 参考引擎，再运行 JavaScript 示例和测试。示例无需显卡或模型。
 
 ```powershell
 dotnet build sdk/USPI.Bfs -c Release -o out/Bfs
@@ -42,16 +46,16 @@ node sdk/example.mjs ./out/Bfs/USPI.Bfs.exe
 node sdk/test.mjs ./out/Bfs/USPI.Bfs.exe
 ```
 
-On Linux or macOS use `./out/Bfs/USPI.Bfs` without the extension. The [Windows developer kit](https://github.com/TTclubRmat/USPI/releases/tag/v1.0.0) also contains a prebuilt framework-dependent reference engine.
+Linux 和 macOS 使用不带扩展名的 `./out/Bfs/USPI.Bfs`。[Windows 开发包](https://github.com/TTclubRmat/USPI/releases/tag/v1.0.0) 内含预编译的参考引擎，需要 .NET 10 运行时。
 
-## Implementations
+## 现有实现
 
-| Project | Role |
+| 项目 | 用途 |
 |---|---|
-| [S.T Puzzle Solver](https://github.com/TTclubRmat/ST-Puzzle-Solver) | Windows GUI with playback, model selection, communication logs and time limits |
-| [Stellar Tide Engine](https://github.com/TTclubRmat/Stellar-Tide-Engine) | C++ engine with CPU and D3D11 inference for 3×3 through 10×10 |
-| [USPI BFS](sdk/USPI.Bfs) | Small, model-free example for square and rectangular boards with sides of 2 or 3 |
+| [S.T Puzzle Solver](https://github.com/TTclubRmat/ST-Puzzle-Solver) | Windows 桌面界面，支持回放、选择模型、通信日志和限时搜索 |
+| [Stellar Tide Engine](https://github.com/TTclubRmat/Stellar-Tide-Engine) | C++ 引擎，支持 3×3 至 10×10 方阵，提供 CPU 和 Direct3D 11 推理 |
+| [USPI BFS](sdk/USPI.Bfs) | 无需模型的参考引擎，支持宽、高各为 2 或 3 的方形和矩形棋盘 |
 
-## Licensing
+## 许可
 
-The specification, schemas, diagrams and examples in this README and `spec/` are dedicated under [CC0-1.0](LICENSE). The SDK, client library, reference engine, SDK documentation and tests in `sdk/` are distributed under [Apache-2.0](sdk/LICENSE). Independent GUI and engine implementations have their own licenses.
+两种语言的项目 README、`spec/` 中的协议规范、模式、图示和示例均采用 [CC0-1.0](LICENSE)。`sdk/` 中的客户端、参考引擎、SDK 文档和测试采用 [Apache-2.0](sdk/LICENSE)。独立的界面和引擎各自适用其项目许可证。
